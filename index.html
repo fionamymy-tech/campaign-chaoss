@@ -721,7 +721,7 @@ ACTR[11]=()=>{const S=AS[11]||(AS[11]={sl:[0,2,4,5],fr:[0,0,0,0],ck:{}}),tok=2-O
  bsel((id,i,v)=>{S[id=='sl'?'sl':'fr'][i]=v;ACTR[11]()});bind('[data-c]',d=>{const k=d.c;if(S.ck[k])S.ck[k]=0;else if(tok>0)S.ck[k]=1;else toast('No tokens left');ACTR[11]()});$('sb').onclick=()=>done(11,(Math.min(1,tre/60)+Math.min(1,sums/40)+Math.min(1,knw/40))/3,`<p>Ratings ${Math.round(sums)}, trust ${Math.round(tre)}, informed viewers ${Math.round(knw)}${mis?`. ${mis} unverified story/stories aired: misinformation costs trust`:''}. Media act as gatekeepers and agenda setters: what you lead with shapes what voters think matters.</p>`)};
 
 // ===== quest guide / checklist =====
-var GD={open:1,ex:null,how:0,trk:null,vis:{},ate:0,slept:0,home:0,deb:0,arena:0,moved:0,lastR:0};
+var GD={down:0,open:1,ex:null,how:0,trk:null,vis:{},ate:0,slept:0,home:0,deb:0,arena:0,moved:0,lastR:0};
 function gx(k){GD.ex=GD.ex===k?null:k;guideUI()}
 function gtrk(k){GD.trk=GD.trk===k?null:k;toast(GD.trk==null?'📍 Tracking off: clues follow the next building in order.':'📍 Tracking '+M[k].i+' '+M[k].n+' — the clue bar now points to it.');guideUI()}
 function toggleGuide(){GD.open=!GD.open;guideUI()}
@@ -755,9 +755,10 @@ function guideUI(){const el=$('guide'),bt=$('guideb');if(!el||!bt)return;
  h+=it('f2',GD.arena,'Election Night',n<12?'🔒 Unlocks after the 12 badges and the Final Debate.':'Place your campaign teams across the states and watch the results come in. Win the most electoral votes!');
  h+=`<h5 onclick="GD.how=!GD.how;guideUI()" style="cursor:pointer">📖 How to play ${GD.how?'▾':'▸'}</h5>`;
  if(GD.how)h+='<div class="gd"><ol><li>Pick a party and make your character.</li><li>Follow the <b>clue bar</b> and the <b>minimap</b> to find a building.</li><li>Press <b>E</b> to go in, read the board, chat with the guide, then play the simulation.</li><li>Badges raise your <b>Support, Funds, Trust and Influence</b>.</li><li>Brick walls open at 4 and 8 badges and reveal new areas.</li><li>Keep 🍔 Hunger and 😴 Sleep up: food, fishing, your bed.</li><li>12 badges unlock the Final Debate and Election Night.</li></ol><p>Keys: <b>E</b> interact · <b>V</b> view · <b>Shift</b> mouse lock · <b>F</b> eat fish · <b>G</b> this guide · <b>P</b> menu · <b>Enter</b> chat</p></div>';
- const sc=el.scrollTop;el.innerHTML=h;el.scrollTop=sc}
+ if(GD.down||el._h===h)return;const sc=el.scrollTop;el._h=h;el.innerHTML=h;el.scrollTop=sc}
 function guideTick(now){if(now-GD.lastR>700){GD.lastR=now;guideUI()}}
 (function(){const d=debate,a=arena;debate=function(){GD.deb=1;return d.apply(this,arguments)};arena=function(){GD.arena=1;return a.apply(this,arguments)}})();
+document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#guide,#needs,#ninfo'))GD.down=1},true);['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>setTimeout(()=>{GD.down=0},60),true));
 
 // ===== player's home: interior, sleep, fridge =====
 var HOMER=null;
@@ -841,8 +842,8 @@ var ND={h:100,s:100,fish:0,caught:0},NT=0,FD=[],FSH={st:0,t:0,o:null},fridgeT=0,
 const FOODT=[['🍎',18,'a crisp apple'],['🍔',30,'a burger'],['🍕',26,'a slice of pizza'],['🍩',16,'a donut'],['🍌',15,'a banana'],['🥪',24,'a sandwich'],['🌮',22,'a taco']],
 FISHT=[['🐟 bass',45],['🐠 tropical fish',25],['🐡 pufferfish',15],['🦑 squid',10],['🐟✨ golden fish',5]];
 function SPM(){return(ND.h<=0||ND.s<=0)?.5:(ND.h<20||ND.s<20)?.8:1}
-function needsUI(){const e=$('needs');if(!e)return;const bar=(i,l,v,c,k)=>`<div class="n" style="cursor:pointer" title="Click for info" onclick="needInfo('${k}')">${i} ${l} <b>${Math.round(v)}</b><div class="bb"><i style="width:${v}%;background:${v<25?'#e74c3c':c}"></i></div></div>`;
- e.innerHTML=bar('🍔','Hunger',ND.h,'#f39c12','h')+bar('😴','Sleep',ND.s,'#6c8cff','s')+`<div class="n" style="cursor:pointer" onclick="eatFish()">🐟 ${ND.fish} <small>(F = eat)</small></div>`;
+function needsUI(){const e=$('needs');if(!e)return;if(GD.down)return;const bar=(i,l,v,c,k)=>`<div class="n" style="cursor:pointer" title="Click for info" onclick="needInfo('${k}')">${i} ${l} <b>${Math.round(v)}</b><div class="bb"><i style="width:${v}%;background:${v<25?'#e74c3c':c}"></i></div></div>`;
+ const nh=bar('🍔','Hunger',ND.h,'#f39c12','h')+bar('😴','Sleep',ND.s,'#6c8cff','s')+`<div class="n" style="cursor:pointer" onclick="eatFish()">🐟 ${ND.fish} <small>(F = eat)</small></div>`;if(e._h!==nh){e._h=nh;e.innerHTML=nh}
  if(NI)needInfoFill();const dw=$('drow');if(dw)dw.style.opacity=Math.max(0,(22-Math.min(ND.s,ND.h))/22)*.55}
 function eat(v,msg){GD.ate=1;ND.h=Math.min(100,ND.h+v);toast(msg+' (+'+v+' hunger)');sfx('coin');needsUI()}
 function eatFish(){if(!play||busy)return;if(ND.fish<1){toast('🐟 No fish yet — fish at a lake or dock!');return}ND.fish--;eat(30,'🍣 You ate a grilled fish');}
@@ -884,7 +885,7 @@ function needInfoFill(){const e=$('ninfo');if(!e||!NI)return;const hx=HX-P.x,hz=
  if(NI=='h'){let nd=1e9,nf=null;FD.forEach(f=>{if(!f.on)return;const d=Math.hypot(f.x-P.x,f.z-P.y);if(d<nd){nd=d;nf=f}});
   h+='<h4>🍔 Hunger: '+Math.round(ND.h)+' / 100</h4><p>It drops slowly as you explore. Below 20 you walk slower, and at 0 you move at half speed. You never lose progress.</p><p><b>How to get food:</b></p><ul><li>🍎 <b>Food pickups</b> float in the grass beside the roads. Walk into one to eat it (+15 to +30)'+(nf?' — nearest is about <b>'+Math.round(nd/10)+' m '+dirTxt(nf.x-P.x,nf.z-P.y)+'</b>':'')+'.</li><li>🎣 <b>Fish</b> at any lake or dock: press <b>E</b> to cast, <b>E</b> again on a bite. Press <b>F</b> to eat a fish (+30).</li><li>🧊 <b>Your fridge</b> at home gives a sandwich (+35) every 20 s.</li></ul><p>You have <b>'+ND.fish+'</b> fish.</p>'}
  else h+='<h4>😴 Sleep: '+Math.round(ND.s)+' / 100</h4><p>It drains while you play. Below 20 the screen gets drowsy and you walk slower; at 0 you move at half speed.</p><p><b>How to recharge:</b></p><ul><li>🏠 Go to <b>your house</b> (about <b>'+hd+' m '+dirTxt(hx,hz)+'</b> from here), press <b>E</b> at the front door.</li><li>🛏️ Walk to the <b>bed</b> and press <b>E</b>: sleeping takes <b>3 seconds</b> and refills sleep to 100.</li></ul><p class="s">Tip: click a bar anytime to see this. If your mouse is locked, press Shift to free it.</p>';
- e.innerHTML=h}
+ if(GD.down||e._h===h)return;e._h=h;e.innerHTML=h}
 
 const score=()=>nb()*100+coll*10+Math.round(RK.reduce((s,k)=>s+R[k],0)/2)+EVF*10;
 function rows(){return[{n:NAME,s:score(),p:me,y:1},...PEERS.map(p=>({n:String(p.presence.n||'?').slice(0,14),s:+p.presence.s||0,p:p.presence.p}))].sort((a,b)=>b.s-a.s)}
