@@ -150,7 +150,7 @@ let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,solid=[...M,HALL],nb=
 const KP=[[P.x,P.y],...[...M,HALL].map(m=>[m.sx,m.sy]),...NPC.map(n=>[n[0],n[1]]),...DN.map(d=>[d.x,d.y])];
 const SGP=M.map(m=>[m.sx+200,m.sy]);SGP.forEach(p=>{KP.push(p);OB.push([p[0],p[1],12,3])});
 const bxd=(x,y,b)=>Math.hypot(Math.max(b.x-x,0,x-b.x-b.w),Math.max(b.y-y,0,y-b.y-b.h));
-const MO=[];
+const MO=[];{const bk0=BK[0],bk1=BK[1],bn=BK[BK.length-2],bl=BK[BK.length-1];BK.pop();EXR[0]=smo(BK);bbx(EXR[0]);const E=(a,b)=>{const d=Math.hypot(a[0]-b[0],a[1]-b[1]),r=170;return[a[0]+(a[0]-b[0])/d*(r+10),a[1]+(a[1]-b[1])/d*(r+10),r,1]};MO.push(E(bk0,bk1));const bp=BK[BK.length-1];MO.push(E(bp,BK[BK.length-2]))}
 for(let k=0,c=0;c<12&&k<30000;k++){const r=150+rnd()*130,x=rnd()*WW,y=rnd()*3000;if(x>r+60&&x<WW-r-60&&y>r+60&&roadOK(x,y,r+100)&&solid.every(b=>bxd(x,y,b)>r+130)&&KP.every(q=>Math.hypot(x-q[0],y-q[1])>r+80)&&MO.every(o=>Math.hypot(x-o[0],y-o[1])>r+o[2]+60)){MO.push([x,y,r,2]);c++}}
 for(let k=0,c=0;c<9&&k<60000;k++){const r=120+rnd()*140,x=rnd()*WW,y=rnd()*3000;if(x>r+60&&x<WW-r-60&&y>r+60&&roadOK(x,y,r+90)&&Math.abs(HT(x,y))<6&&solid.every(b=>bxd(x,y,b)>r+70)&&KP.every(q=>Math.hypot(x-q[0],y-q[1])>r+80)&&MO.every(o=>Math.hypot(x-o[0],y-o[1])>r+o[2]+60)){MO.push([x,y,r,1]);c++}}
 MO.forEach(o=>OB.push(o));
@@ -405,12 +405,12 @@ function build(){scn=new THREE.Scene();scn.background=new THREE.Color(T.sky);FOG
  inst(new THREE.SphereGeometry(6.5,8,6),0,fw.length,(i,d)=>{d.position.set(fw[i][0]+10,HT(fw[i][0],fw[i][1])+22,fw[i][1]);return new THREE.Color(T.deco[i%3])});
  inst(new THREE.DodecahedronGeometry(16,1),0,rk.length,(i,d)=>{d.position.set(rk[i][0],HT(rk[i][0],rk[i][1])+5,rk[i][1]);d.scale.set(1+rnd()*1.6,.6+rnd()*.8,1+rnd()*1.6);d.rotation.y=rnd()*3;return new THREE.Color(0x8d99ae).offsetHSL(0,0,rnd()*.15-.07)},'rock');
  inst(jit(new THREE.SphereGeometry(18,9,7),.5),0,bs.length,(i,d)=>{const s=.8+rnd()*1.1;d.position.set(bs[i][0],HT(bs[i][0],bs[i][1])+10*s,bs[i][1]);d.scale.set(1.3*s,.85*s,1.3*s);return lf.clone().offsetHSL((rnd()-.5)*.05,0,rnd()*.12-.1)},'leaf');
- const SPC=[0xff4f8b,0xffd23f,0x4dd0e1,0xffffff,0x9b59b6,0xff9f1c,0x2fbf71,0x3a86ff],spr2=[];for(let k=0;k<3600;k++)spr2.push([rnd()*WW,rnd()*3250]);
+ const SPC=[0xff4f8b,0xffd23f,0x4dd0e1,0xffffff,0x9b59b6,0xff9f1c,0x2fbf71,0x3a86ff],spr2=[];for(let k=0;k<9000&&spr2.length<3600;k++){const x=rnd()*WW,z=rnd()*3250;if(dRoad(x,z)>250)spr2.push([x,z])}
  inst(new THREE.CylinderGeometry(1.5,1.5,13,5),0,spr2.length,(i,d)=>{const p=spr2[i];d.position.set(p[0],HT(p[0],p[1])+.8,p[1]);d.rotation.z=Math.PI/2;d.rotation.y=rnd()*6.28;return SPC[i%8]});
- const dots=[];for(let k=0;k<1500;k++)dots.push([rnd()*WW,rnd()*3250]);
+ const dots=[];for(let k=0;k<4000&&dots.length<1500;k++){const x=rnd()*WW,z=rnd()*3250;if(dRoad(x,z)>250)dots.push([x,z])}
  inst(new THREE.CylinderGeometry(4,4,.6,8),0,dots.length,(i,d)=>{const p=dots[i];d.position.set(p[0],HT(p[0],p[1])+.8,p[1]);return SPC[(i*3)%8]});
- {const n=300,pa=new Float32Array(n*3),pc=new Float32Array(n*3),c3=new THREE.Color();for(let i=0;i<n;i++){pa[i*3]=P.x+(rnd()-.5)*1800;pa[i*3+1]=20+rnd()*300;pa[i*3+2]=P.y+(rnd()-.5)*1800;c3.set(SPC[i%8]);pc[i*3]=c3.r;pc[i*3+1]=c3.g;pc[i*3+2]=c3.b}
-  const at=new THREE.BufferAttribute(pa,3),gg=new THREE.BufferGeometry();gg.setAttribute('position',at);gg.setAttribute('color',new THREE.BufferAttribute(pc,3));const pts=new THREE.Points(gg,new THREE.PointsMaterial({size:11,vertexColors:true,transparent:true,opacity:.9}));pts.frustumCulled=false;scn.add(pts);SPK={a:pa,at,n}}
+ {const n=60,pa=new Float32Array(n*3),pc=new Float32Array(n*3),c3=new THREE.Color();for(let i=0;i<n;i++){pa[i*3]=P.x+(rnd()-.5)*1800;pa[i*3+1]=420+rnd()*300;pa[i*3+2]=P.y+(rnd()-.5)*1800;c3.set(SPC[i%8]);pc[i*3]=c3.r;pc[i*3+1]=c3.g;pc[i*3+2]=c3.b}
+  const at=new THREE.BufferAttribute(pa,3),gg=new THREE.BufferGeometry();gg.setAttribute('position',at);gg.setAttribute('color',new THREE.BufferAttribute(pc,3));const pts=new THREE.Points(gg,new THREE.PointsMaterial({size:8,vertexColors:true,transparent:true,opacity:.9}));pts.frustumCulled=false;scn.add(pts);SPK={a:pa,at,n}}
  // capitol-style buildings, floating signs facing the road, big rings
  const SGY=[180,160,300,200,140,280,170,150,200,220,200,160,240];
  [...M,HALL].forEach((m,k)=>{const bg=arch(m,k);bg.position.set(m.cx,HT(m.cx,m.cz),m.cz);bg.rotation.y=m.side==1?0:Math.PI;bg.scale.set(m.bs,m.bs*1.4,m.bs);bg.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scn.add(bg);landscape(m);const txt=m.i+' '+m.n,sg=new THREE.Group(),f=signMesh(txt,230,56,1280,310,84,'#fff8e7');f.position.set(0,0,0);sg.add(f);const pl=new THREE.Mesh(new THREE.BoxGeometry(3,40,3),new THREE.MeshLambertMaterial({color:0x555555}));[-90,90].forEach(x=>{const q=pl.clone();q.position.set(x,-30,-2);sg.add(q)});sg.position.set(0,SGY[k]+40,(m.ld||m.lw)/2+60);sg.scale.y=1/1.4;bg.add(sg);SG.push([m,sg]);
@@ -729,7 +729,7 @@ function frame(ts){requestAnimationFrame(frame);if(!ren)return;const tt=ts/400,n
  DN.forEach(d=>{if(!d.on){d.m.visible=false;return}d.m.position.y=d.gy+30+Math.sin(tt+d.x)*6;d.m.rotation.y+=.06;if(play&&Math.hypot(P.x-d.x,P.y-d.y)<46){d.on=0;coll++;apply([0,3,0,0]);toast('💵 +3 Funds');sfx('coin');if(coll==7)ach('🏅 Achievement: Coin Collector!',900)}});
  NPC.forEach(n=>{if(Math.hypot(P.x-n[0],P.y-n[1])<110&&!near)near={npc:n}})}
  FLAGS.forEach((f2,i)=>f2.rotation.y=Math.sin(tt*1.5+i)*.3);
- if(SPK){const a=SPK.a;for(let i=0;i<SPK.n;i++){a[i*3+1]+=Math.sin(tt+i)*.4;if(a[i*3]-P.x>900)a[i*3]-=1800;else if(a[i*3]-P.x<-900)a[i*3]+=1800;if(a[i*3+2]-P.y>900)a[i*3+2]-=1800;else if(a[i*3+2]-P.y<-900)a[i*3+2]+=1800}SPK.at.needsUpdate=true}
+ if(SPK){const a=SPK.a;for(let i=0;i<SPK.n;i++){a[i*3+1]+=Math.sin(tt+i)*.15;if(a[i*3]-P.x>900)a[i*3]-=1800;else if(a[i*3]-P.x<-900)a[i*3]+=1800;if(a[i*3+2]-P.y>900)a[i*3+2]-=1800;else if(a[i*3+2]-P.y<-900)a[i*3+2]+=1800}SPK.at.needsUpdate=true}
  [PL,...NPCO,...Object.values(OTH),...(IN?IN.npcs.map(n=>n.c):[])].forEach(o=>{const u=o.userData;if(u.bub&&now>u.bubT){o.remove(u.bub);u.bub=null}});
  if(RM){others(tt);if(ts-lastP>250){lastP=ts;RM.presence({n:NAME,p:me,x:Math.round(P.x),y:Math.round(P.y),b:nb(),s:score(),m:MY.m,mt:MY.mt,ch:enc(CH)}).catch(()=>{})}if(ts-lastL>700){lastL=ts;$('lb').innerHTML='🏁 Room '+esc(code)+'<br>'+rows().slice(0,5).map((r,i)=>`${i+1}. ${(PT[r.p]||PT[0]).ic} ${esc(r.n)}${r.y?' ★':''} ${r.s}`).join('<br>')}}
  if(play&&ts-lastC>400){lastC=ts;clue()}if(play&&!IN&&ts-lastMini>250){lastMini=ts;mini()}
