@@ -150,7 +150,7 @@ NL.forEach(n=>n[2]*=XS);const NPC=NL.map((n,i)=>{const p=npcAt2(n[2],i%2?1:-1);r
 const DONX=[900,1900,2500,3300,4200,5000,6200,7400],DONE=['👵','🧑‍💼','🧑‍🏭','🕴️','💼','🥷','👷','🌍'],DONN=['Grandma Lou','Mr. Hargrove','Pat (PAC rep)','Vic (Super PAC)','Ms. Dell (bundler)','Jordan (501c4)','Sam (union PAC)','Mr. Volkov'];DONX.forEach((x,i)=>{const p=npcAt2(x,i%2?-1:1);NPC.push([p[0],p[1],DONE[i],DONN[i],'Let us talk campaign money.',p[2],'d',i])});
 const DN=[];for(let i=4;i<CURVE.length-4;i+=8){const a=CURVE[i],b=CURVE[i+1],dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1,s=((i/8|0)%2?1:-1)*(30+(i*7)%40);if(Math.abs(a[0]-2120*XS)<120||Math.abs(a[0]-4220*XS)<120)continue;DN.push({x:a[0]-dz/l*s,y:a[1]+dx/l*s,on:1})}
 SPUR.forEach(s=>{const m=s[s.length>>1];DN.push({x:m[0]+40,y:m[1],on:1})});for(let k=0;k<7;k++)DN.push({x:(300+k*880)*XS,y:3235+(k%2)*45,on:1});
-const BUMP0=[[3150,1650,260,220],[5000,2400,300,210],[1250,500,260,120],[2800,3050,300,130],[4700,450,300,140],[600,2900,260,100],[5900,500,260,110]];
+const BUMP0=[[3150,1650,260,45],[5000,2400,300,45],[1250,500,260,40],[2800,3050,300,40],[4700,450,300,45],[600,2900,260,35],[5900,500,260,35]];
 const BUMP=BUMP0.map(b=>[b[0]*XS,b[1],b[2],b[3]]);const FL=[[P.x,P.y,160,340],[HX,HZ,430,720],[HALL.cx,HALL.cz,300,600],...M.map(m=>[m.cx,m.cz,620,1000]),...[...M,HALL].map(m=>[m.sx,m.sy,90,200]),...NPC.map(n=>[n[0],n[1],70,160])];
 function HT(x,z){let h=0;for(const b of BUMP){const dx=x-b[0],dz=z-b[1];h+=b[3]*Math.exp(-(dx*dx+dz*dz)/(2*b[2]*b[2]))}let f=1;for(const q of FL){const d=Math.hypot(x-q[0],z-q[1]);if(d<q[3]){const t=d<q[2]?0:(d-q[2])/(q[3]-q[2]);f=Math.min(f,t*t*(3-2*t))}}const rv=(z>=3400||z<0||x<0||x>=WW)?1e9:RD[((z/RDC)|0)*RDW+((x/RDC)|0)],rt=cl((rv-270)/330,0,1),rf=rt*rt*(3-2*rt);return (h+Math.sin(x*.011)*Math.cos(z*.009)*1.2)*f*rf+(z>3250?-(z-3250)*.06:0)}
 let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647,solid=[...M,HALL,{x:HX-280,y:HZ-210,w:560,h:420,n:'Home',home:1}],nb=()=>Object.keys(badges).length;
@@ -364,8 +364,8 @@ function build(){OUTREC=1;scn=new THREE.Scene();scn.background=new THREE.Color(T
  const ds=[];for(let i=1;i<CURVE.length-1;i+=3)ds.push([CURVE[i],CURVE[i+1]]);
  inst(new THREE.BoxGeometry(60,.6,9),0xffe36e,ds.length,(i,d)=>{const a=ds[i][0],b=ds[i][1];d.position.set(a[0],HT(a[0],a[1])+3.7,a[1]);d.rotation.y=-Math.atan2(b[1]-a[1],b[0]-a[0])});
  // mountains: border ranges, and varied interior peaks
- for(let k=0;k<56;k++){const e=k%3,t=((k*37)%100)/100;let x,z;if(e==0){x=-350-rnd()*500;z=t*(WH+500)-200}else if(e==1){x=WW+350+rnd()*500;z=t*(WH+500)-200}else{x=t*(WW+1000)-500;z=-380-rnd()*600}const r=220+rnd()*220,H=r*(2+rnd()*2.4),ty=(k*5+((rnd()*4)|0))%4;A(mtn(x,z,r,H,ty,k,H>r*3),x,0,z).position.y=-30}
- MO.filter(o=>o[3]==2).forEach((o,k)=>{const r=o[2],H=r*(1.4+rnd()*1.7),ty=k%4;const mm=mtn(o[0],o[1],r,H,ty,k+11,H>r*2.5);scn.add(mm)});
+ for(let k=0;k<56;k++){const e=k%3,t=((k*37)%100)/100;let x,z;if(e==0){x=-350-rnd()*500;z=t*(WH+500)-200}else if(e==1){x=WW+350+rnd()*500;z=t*(WH+500)-200}else{x=t*(WW+1000)-500;z=-380-rnd()*600}const r=420+rnd()*380,H=r*(3.2+rnd()*2.6),ty=(k*5+((rnd()*4)|0))%4;A(mtn(x,z,r,H,ty,k,H>r*3),x,0,z).position.y=-30}
+ MO.filter(o=>o[3]==2).forEach((o,k)=>{const r=o[2]*.8,H=r*(.3+rnd()*.35),ty=k%4;const mm=mtn(o[0],o[1],r,H,ty,k+11,false);scn.add(mm)});
  MO.filter(o=>o[3]==1).forEach((o,li)=>{const r=o[2],y0=HT(o[0],o[1]);const sh=A(new THREE.Mesh(new THREE.CylinderGeometry(r+46,r+60,1.2,36),new THREE.MeshLambertMaterial({color:0xd9c690,map:tex('stone')})),o[0],y0+1.4,o[1]);sh.receiveShadow=true;
   const wa=A(new THREE.Mesh(new THREE.CylinderGeometry(r,r,1.6,36),new THREE.MeshPhongMaterial({color:0x2f93c8,specular:0xbfe6ff,shininess:90,transparent:true,opacity:.86})),o[0],y0+1.9,o[1]);wa.receiveShadow=true;
   const dp=A(new THREE.Mesh(new THREE.CircleGeometry(r*.62,28),new THREE.MeshBasicMaterial({color:0x1d6f9c,transparent:true,opacity:.45})),o[0],y0+2.9,o[1]);dp.rotation.x=-Math.PI/2;
@@ -393,15 +393,16 @@ function build(){OUTREC=1;scn=new THREE.Scene();scn.background=new THREE.Color(T
  // trees: pine, round and poplar at many heights
  const lf=new THREE.Color(T.leaf),TY=TREES.map(t=>HT(t[0],t[1])),SPI=[0,1,2].map(s=>TREES.map((t,i)=>i).filter(i=>TREES[i][4]==s)),tcl=(i,l)=>lf.clone().offsetHSL((TREES[i][5]-.5)*.07,0,l+(TREES[i][5]-.5)*.14);
  const tr2=(ids,geo,col,mk,f)=>{const im=inst(geo,col,ids.length,(j,d)=>{const i=ids[j],t=TREES[i];return f(i,t,d,j)},mk);im.castShadow=true;return im};
+ const TH=2.1;
  const P0=SPI[0],P1=SPI[1],P2=SPI[2],hz=(x,y,z)=>{const s=Math.sin(x*12.9898+y*78.233+z*37.719)*43758.5453;return s-Math.floor(s)};
  const jit=(geo,a)=>{const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+(hz(Math.round(x*50),Math.round(y*50),Math.round(z*50))-.5)*a;p.setXYZ(i,x*k,y*(1+(k-1)*.5),z*k)}let g=geo.toNonIndexed();g.computeVertexNormals();return g};
  const bough=(r,h,n)=>{const g0=new THREE.ConeGeometry(r,h,n,1,true),p=g0.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);if(y<0){const k=Math.round(Math.atan2(z,x)/(6.2832/n)),f=(k&1)?.66:1.24;p.setXYZ(i,x*f,y-h*.08*((k&1)?0:1),z*f)}}let g=g0.toNonIndexed();g.computeVertexNormals();return g};
- tr2(P0,new THREE.CylinderGeometry(5,9,54,8),T.trunk,'bark',(i,t,d)=>{d.position.set(t[0],TY[i]+27*t[3],t[1]);d.scale.setScalar(t[3])});
- [[36,44,48,0],[32,42,70,1],[27,40,92,2],[22,36,112,3],[16,32,130,4],[9,26,148,5]].forEach(([r,h,y,li],q)=>tr2(P0,bough(r,h,12),0,'leaf',(i,t,d)=>{d.position.set(t[0],TY[i]+y*t[3],t[1]);d.rotation.y=i*1.7+q*.6;d.scale.setScalar(t[3]);return tcl(i,-.16+li*.04)}));
- tr2(P1,new THREE.CylinderGeometry(6,10,62,8),T.trunk,'bark',(i,t,d)=>{d.position.set(t[0],TY[i]+31*t[3],t[1]);d.scale.setScalar(t[3])});
- [[42,0,92,0,0],[30,30,76,8,-.07],[30,-28,74,-10,-.04],[26,4,118,12,.05],[24,-8,66,34,-.02],[24,10,70,-32,-.05]].forEach(([r,ox,y,oz,li],q)=>tr2(P1,jit(new THREE.SphereGeometry(1,10,8),.45),0,'leaf',(i,t,d)=>{d.position.set(t[0]+ox*t[3],TY[i]+y*t[3],t[1]+oz*t[3]);d.rotation.set(i,q+i*2,0);d.scale.setScalar(r*t[3]);return tcl(i,-.04+li)}));
- tr2(P2,new THREE.CylinderGeometry(4,7,50,8),T.trunk,'bark',(i,t,d)=>{d.position.set(t[0],TY[i]+25*t[3],t[1]);d.scale.setScalar(t[3])});
- [[100,70,22],[150,44,16]].forEach(([y,hh,rr],q)=>tr2(P2,jit(new THREE.SphereGeometry(1,10,9),.4),0,'leaf',(i,t,d)=>{d.position.set(t[0],TY[i]+y*t[3]-(q?6:0),t[1]);d.rotation.y=i;d.scale.set(rr*t[3],hh*t[3],rr*t[3]);return tcl(i,-.06+q*.05)}));
+ tr2(P0,new THREE.CylinderGeometry(5,9,54,8),T.trunk,'bark',(i,t,d)=>{d.position.set(t[0],TY[i]+27*t[3]*TH,t[1]);d.scale.set(t[3],t[3]*TH,t[3])});
+ [[36,44,48,0],[32,42,70,1],[27,40,92,2],[22,36,112,3],[16,32,130,4],[9,26,148,5]].forEach(([r,h,y,li],q)=>tr2(P0,bough(r,h,12),0,'leaf',(i,t,d)=>{d.position.set(t[0],TY[i]+y*t[3]*TH,t[1]);d.rotation.y=i*1.7+q*.6;d.scale.set(t[3],t[3]*TH,t[3]);return tcl(i,-.16+li*.04)}));
+ tr2(P1,new THREE.CylinderGeometry(6,10,62,8),T.trunk,'bark',(i,t,d)=>{d.position.set(t[0],TY[i]+31*t[3]*TH,t[1]);d.scale.set(t[3],t[3]*TH,t[3])});
+ [[42,0,92,0,0],[30,30,76,8,-.07],[30,-28,74,-10,-.04],[26,4,118,12,.05],[24,-8,66,34,-.02],[24,10,70,-32,-.05]].forEach(([r,ox,y,oz,li],q)=>tr2(P1,jit(new THREE.SphereGeometry(1,10,8),.45),0,'leaf',(i,t,d)=>{d.position.set(t[0]+ox*t[3],TY[i]+y*t[3]*TH,t[1]+oz*t[3]);d.rotation.set(i,q+i*2,0);d.scale.set(r*t[3],r*t[3]*TH,r*t[3]);return tcl(i,-.04+li)}));
+ tr2(P2,new THREE.CylinderGeometry(4,7,50,8),T.trunk,'bark',(i,t,d)=>{d.position.set(t[0],TY[i]+25*t[3]*TH,t[1]);d.scale.set(t[3],t[3]*TH,t[3])});
+ [[100,70,22],[150,44,16]].forEach(([y,hh,rr],q)=>tr2(P2,jit(new THREE.SphereGeometry(1,10,9),.4),0,'leaf',(i,t,d)=>{d.position.set(t[0],TY[i]+y*t[3]*TH-(q?6:0),t[1]);d.rotation.y=i;d.scale.set(rr*t[3],hh*t[3]*TH,rr*t[3]);return tcl(i,-.06+q*.05)}));
  // palms, umbrellas, towels on the beach
  inst(new THREE.CylinderGeometry(5,8,130,8),0x8a6a45,PALM.length,(i,d)=>{d.position.set(PALM[i][0],HT(PALM[i][0],PALM[i][1])+65,PALM[i][1])});
  inst(new THREE.SphereGeometry(1,8,6),0x2e9a4a,PALM.length*6,(i,d)=>{const p=PALM[i/6|0],a=(i%6)*1.047;d.position.set(p[0]+Math.cos(a)*32,HT(p[0],p[1])+130,p[1]+Math.sin(a)*32);d.scale.set(50,6,14);d.rotation.y=-a;d.rotation.z=-.1});
